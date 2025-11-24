@@ -1,0 +1,149 @@
+{% extends 'projetos/base.html' %}
+
+{% block title %}Home - Portfólio{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Global Spacing and Body Style (Assuming base.html doesn't define) */
+    body {
+        background-color: #f8f9fa; /* Fundo levemente cinza */
+    }
+
+    /* ---------------- Hero Section Enhancements ---------------- */
+    .hero-section {
+        padding: 80px 0; /* Aumenta o padding */
+        /* Novo gradiente com cores mais vibrantes e suaves */
+        background: linear-gradient(135deg, #2b3d27 0%, #2b3d27 0%);
+        color: white;
+        text-align: center;
+        margin-bottom: 40px; /* Adiciona espaço após o hero */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Sombra para profundidade */
+    }
+
+    .hero-section .display-4 {
+        font-weight: 700; /* Título mais forte */
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4); /* Sombra no texto */
+    }
+
+    .hero-section .lead {
+        font-size: 1.5rem;
+        opacity: 0.9;
+    }
+
+    /* ---------------- Carousel Enhancements ---------------- */
+    #carouselProjetos {
+        border-radius: 15px; /* Bordas arredondadas para o carrossel */
+        overflow: hidden; /* Garante que as bordas arredondadas funcionem */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Sombra mais destacada */
+    }
+
+    .carousel-item img {
+        height: 550px; /* Aumenta um pouco a altura */
+        object-fit: cover;
+    }
+
+    .carousel-caption {
+        /* Fundo escuro, mas mais sutil e com blur (se suportado) */
+        background-color: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(5px); /* Efeito de vidro fosco (Modern Browsers) */
+        padding: 25px;
+        border-radius: 10px 10px 0 0; /* Ajusta a borda para ficar em cima da imagem */
+        bottom: 0; /* Fixa o caption na parte inferior */
+    }
+
+    .carousel-caption h5 {
+        font-size: 1.75rem;
+        margin-bottom: 5px;
+    }
+    
+    .carousel-caption .btn {
+        margin-top: 10px;
+        transition: transform 0.3s ease; /* Efeito de hover no botão */
+    }
+
+    .carousel-caption .btn:hover {
+        transform: translateY(-2px); /* Eleva o botão levemente */
+    }
+    
+    /* ---------------- Call to Action Enhancements ---------------- */
+    .cta-section {
+        padding: 60px 0;
+        margin-top: 60px; /* Aumenta o espaço superior */
+    }
+    
+    .cta-section .btn-primary {
+        background-color: #4e54c8; /* Cor consistente com o Hero */
+        border-color: #4e54c8;
+        padding: 15px 30px;
+        font-size: 1.25rem;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .cta-section .btn-primary:hover {
+        background-color: #3b3f9b;
+        border-color: #3b3f9b;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="display-4">Bem-vindo a Rádio Central Fm</h1>
+        <p class="lead">Fique por dentro de tudo que acontece na Rádio e no Mundo!</p>
+    </div>
+</section>
+
+<!-- Image Slider -->
+<div class="container mt-5">
+    {% if projetos_destaque %}
+    <div id="carouselProjetos" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            {% for projeto in projetos_destaque %}
+            <button type="button" data-bs-target="#carouselProjetos" data-bs-slide-to="{{ forloop.counter0 }}" 
+                    {% if forloop.first %}class="active"{% endif %}></button>
+            {% endfor %}
+        </div>
+        
+        <div class="carousel-inner">
+            {% for projeto in projetos_destaque %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                {% if projeto.imagem %}
+                    <img src="{{ projeto.imagem.url }}" class="d-block w-100" alt="{{ projeto.titulo }}">
+                {% else %}
+                    <img src="https://via.placeholder.com/1200x500?text={{ projeto.titulo }}" class="d-block w-100" alt="{{ projeto.titulo }}">
+                {% endif %}
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>{{ projeto.titulo }}</h5>
+                    <p>{{ projeto.descricao|truncatewords:20 }}</p>
+                    <a href="{% url 'projetos:detalhes_projeto' projeto.id %}" class="btn btn-primary">Ver Detalhes</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselProjetos" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselProjetos" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <h4>Nenhum projeto em destaque no momento</h4>
+        <p>Volte em breve para ver novidades!</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Call to Action -->
+<div class="container my-5 text-center">
+    <h2>Explore Todos os Projetos</h2>
+    <p class="lead">Veja a lista completa dos meus trabalhos</p>
+    <a href="{% url 'projetos:lista_projetos' %}" class="btn btn-lg btn-primary">Ver Todos os Projetos</a>
+</div>
+{% endblock %}
